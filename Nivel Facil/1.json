@@ -1,0 +1,103 @@
+{
+    "nodes": [
+      {
+        "parameters": {
+          "formTitle": "Requisitos",
+          "formDescription": "Llene los campos",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "Nombre Completo",
+                "placeholder": "Escriba aqui su nombre y apellido",
+                "requiredField": true
+              },
+              {
+                "fieldLabel": "Ciudad",
+                "placeholder": "De cual ciudad eres",
+                "requiredField": true
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.formTrigger",
+        "typeVersion": 2.5,
+        "position": [
+          0,
+          0
+        ],
+        "id": "3c4e5f8e-d354-4491-adce-27b0328b4027",
+        "name": "On form submission",
+        "webhookId": "fd7690a0-08c4-405d-bc15-d863b09c4470"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "6cb32bca-2eba-42d4-a326-b811ce6c3a67",
+                "name": "Nombre Completo",
+                "value": "={{ $json['Nombre Completo'] }}",
+                "type": "string"
+              },
+              {
+                "id": "9f7c9943-ba81-4eb4-948b-6ce983453127",
+                "name": "Ciudad",
+                "value": "={{ $json.Ciudad }}",
+                "type": "string"
+              }
+            ]
+          },
+          "includeOtherFields": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          208,
+          0
+        ],
+        "id": "8547f6e5-d5e1-4f9b-a62d-aab7e11d26b7",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          416,
+          0
+        ],
+        "id": "5a6d1fb4-25ff-4495-a552-8951859c2a94",
+        "name": "No Operation, do nothing"
+      }
+    ],
+    "connections": {
+      "On form submission": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "No Operation, do nothing",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "pinData": {},
+    "meta": {
+      "instanceId": "2d827bd58112a57832165cca82179a7f7d28e353113c7ad640c7313c7f708cf0"
+    }
+  }

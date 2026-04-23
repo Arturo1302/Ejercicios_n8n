@@ -1,0 +1,164 @@
+{
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "seconds",
+                "secondsInterval": 10
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          352,
+          144
+        ],
+        "id": "37121f03-e7c6-4c67-bbad-4f824400f11f",
+        "name": "Schedule Trigger"
+      },
+      {
+        "parameters": {
+          "url": "https://api.chucknorris.io/jokes/random",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          592,
+          144
+        ],
+        "id": "5d44c1ad-9495-41c5-b70c-8c5526587aed",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "5f80aa5b-a3d0-429e-a2b4-7ff8ce719643",
+                "name": "Chiste en Mayuscula",
+                "value": "={{ $json.value.toUpperCase() }}",
+                "type": "string"
+              },
+              {
+                "id": "9e0a3e2c-6546-4c01-93f4-c94e112f0897",
+                "name": "Chiste normal",
+                "value": "={{ $json.value }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          768,
+          144
+        ],
+        "id": "7b69d38b-fe5e-4bff-979a-f33934258a09",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1l8jU_44Pd5if2eSWWD5-sHQCos4l7HVEgH5Md4xtFZ0",
+            "mode": "list",
+            "cachedResultName": "Hoja de cálculo sin título",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l8jU_44Pd5if2eSWWD5-sHQCos4l7HVEgH5Md4xtFZ0/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 984881272,
+            "mode": "list",
+            "cachedResultName": "Hoja 2",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l8jU_44Pd5if2eSWWD5-sHQCos4l7HVEgH5Md4xtFZ0/edit#gid=984881272"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Chistes": "={{ $json['Chiste normal'] }}"
+            },
+            "matchingColumns": [
+              "Chistes"
+            ],
+            "schema": [
+              {
+                "id": "Chistes",
+                "displayName": "Chistes",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          992,
+          144
+        ],
+        "id": "1ae0c088-5e6e-4866-bf28-902b206dea4f",
+        "name": "Append row in sheet",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "BqERhx66OQojmy6G",
+            "name": "Google Sheets OAuth2 API"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Schedule Trigger": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "pinData": {},
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "2d827bd58112a57832165cca82179a7f7d28e353113c7ad640c7313c7f708cf0"
+    }
+  }

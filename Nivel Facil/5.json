@@ -1,0 +1,243 @@
+{
+    "nodes": [
+      {
+        "parameters": {
+          "formTitle": "Asistente-Clima",
+          "formDescription": "Asistente de clima inteligente",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "Nombre",
+                "placeholder": "Ingrese su nombre",
+                "requiredField": true
+              },
+              {
+                "fieldLabel": "Ciudad",
+                "placeholder": "Ej: Cali, Bogota, Bucaramanga",
+                "requiredField": true
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.formTrigger",
+        "typeVersion": 2.5,
+        "position": [
+          -48,
+          -48
+        ],
+        "id": "33e2edd1-b356-4c58-8072-cbdd111f1de7",
+        "name": "On form submission",
+        "webhookId": "54ad547a-f49c-4ef2-b043-2311c619f63b"
+      },
+      {
+        "parameters": {
+          "url": "https://geocoding-api.open-meteo.com/v1/search",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "name",
+                "value": "={{ $json.Ciudad }}"
+              },
+              {
+                "name": "count",
+                "value": "1"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          160,
+          -48
+        ],
+        "id": "e2916d6b-84cb-4a93-b7ce-876f1a19bc6c",
+        "name": "Buscar Coordenadas"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "03b2bd6e-e935-415c-9b2a-4e17f1e27584",
+                "name": "clima_humano",
+                "value": "={{ ({ 0: 'Despejado', 1: 'Principalmente despejado', 2: 'Parcialmente nublado', 3: 'Nublado', 45: 'Niebla', 48: 'Niebla con escarcha', 51: 'Llovizna', 61: 'Lluvia ligera', 63: 'Lluvia moderada', 80: 'Chubascos' })[$json.current_weather.weathercode] || 'Condición mixta' }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          576,
+          -48
+        ],
+        "id": "0d58a4fb-da12-4c32-b0e4-3f6b0e8af27a",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "url": "https://api.open-meteo.com/v1/forecast",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "latitude",
+                "value": "={{ $json.results[0].latitude }}"
+              },
+              {
+                "name": "longitude",
+                "value": "={{ $json.results[0].longitude }}"
+              },
+              {
+                "name": "current_weather",
+                "value": "true"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          368,
+          -48
+        ],
+        "id": "25913d70-ce4d-4130-a3af-8deeabd7e691",
+        "name": "Consultar Clima"
+      },
+      {
+        "parameters": {
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "__rl": true,
+            "value": "1Ss-lPJsiWQhRZFEDLRzDBMAVa0ywFgVoQMtr_NR4wr8",
+            "mode": "list",
+            "cachedResultName": "PruebaApi",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ss-lPJsiWQhRZFEDLRzDBMAVa0ywFgVoQMtr_NR4wr8/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1635808820,
+            "mode": "list",
+            "cachedResultName": "Hoja 2",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ss-lPJsiWQhRZFEDLRzDBMAVa0ywFgVoQMtr_NR4wr8/edit#gid=1635808820"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Nombre": "={{ $('On form submission').item.json.Nombre }}",
+              "Ciudad": "={{ $('Buscar Coordenadas').item.json.results[0].name }}",
+              "Clima": "={{ $('Consultar Clima').item.json.current_weather.temperature }}{{ $('Consultar Clima').item.json.current_weather_units.temperature }}"
+            },
+            "matchingColumns": [
+              "Nombre"
+            ],
+            "schema": [
+              {
+                "id": "Nombre",
+                "displayName": "Nombre",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Ciudad",
+                "displayName": "Ciudad",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Clima",
+                "displayName": "Clima",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          816,
+          -48
+        ],
+        "id": "4c64861b-f645-41ec-8d34-532e0dfb3f1e",
+        "name": "Append or update row in sheet",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "BqERhx66OQojmy6G",
+            "name": "Google Sheets OAuth2 API"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "On form submission": {
+        "main": [
+          [
+            {
+              "node": "Buscar Coordenadas",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Buscar Coordenadas": {
+        "main": [
+          [
+            {
+              "node": "Consultar Clima",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Append or update row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Consultar Clima": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "pinData": {},
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "2d827bd58112a57832165cca82179a7f7d28e353113c7ad640c7313c7f708cf0"
+    }
+  }
