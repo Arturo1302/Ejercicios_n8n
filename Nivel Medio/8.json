@@ -1,0 +1,113 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d9379ee5-c1f5-47c9-8960-3f9c11dd5edb",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://content.guardianapis.com/search?api-key=test&order-by=newest&page-size=10",
+        "options": {}
+      },
+      "id": "8e68667a-4439-4936-a265-3f9d33ef62ea",
+      "name": "HTTP Request - Guardian",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -416,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition1",
+              "leftValue": "={{ $json.sectionId }}",
+              "rightValue": "world",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fc14541d-a68a-4a55-8e2c-7d8d40001a9a",
+      "name": "IF seccion es world",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "dd70826e-bf0c-4d39-b6f6-1d68ad561fe6",
+      "name": "Set - Campos limpios",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        32,
+        64
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Guardian",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Guardian": {
+      "main": [
+        [
+          {
+            "node": "IF seccion es world",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF seccion es world": {
+      "main": [
+        [
+          {
+            "node": "Set - Campos limpios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "2d827bd58112a57832165cca82179a7f7d28e353113c7ad640c7313c7f708cf0"
+  }
+}
